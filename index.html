@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMPI Smart Water Monitor - Smart Water Quality Monitoring</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h2>🌊 HMPI Smart Water Monitor</h2>
+                <span>Smart Water Quality Monitoring System</span>
+            </div>
+            <div class="navbar-nav">
+                <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+                <button class="nav-btn" data-page="community">Community Reports</button>
+                <button class="nav-btn" data-page="government">Government Panel</button>
+                <button class="nav-btn" data-page="predictions">AI Predictions</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Banner -->
+    <div class="alert-banner hidden" id="alertBanner">
+        <div class="container">
+            <span class="alert-text">⚠️ Warning: High pollution levels detected in Patna and Kolkata!</span>
+            <button class="alert-close" onclick="hideAlert()">&times;</button>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div class="page active" id="dashboard">
+        <div class="container">
+            <div class="page-header">
+                <h1>Live Pollution Monitoring Dashboard</h1>
+                <p>Real-time water quality monitoring across India</p>
+            </div>
+
+            <!-- Live Data Cards -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">As</div>
+                    <div class="metric-info">
+                        <h3>Arsenic</h3>
+                        <div class="metric-value" id="arsenicValue">0.05</div>
+                        <div class="metric-unit">mg/L</div>
+                        <div class="metric-status high">High Risk</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">Pb</div>
+                    <div class="metric-info">
+                        <h3>Lead</h3>
+                        <div class="metric-value" id="leadValue">0.02</div>
+                        <div class="metric-unit">mg/L</div>
+                        <div class="metric-status medium">Medium Risk</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">Cd</div>
+                    <div class="metric-info">
+                        <h3>Cadmium</h3>
+                        <div class="metric-value" id="cadmiumValue">0.008</div>
+                        <div class="metric-unit">mg/L</div>
+                        <div class="metric-status low">Safe</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">Cr</div>
+                    <div class="metric-info">
+                        <h3>Chromium</h3>
+                        <div class="metric-value" id="chromiumValue">0.03</div>
+                        <div class="metric-unit">mg/L</div>
+                        <div class="metric-status medium">Medium Risk</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Interactive Map -->
+                <div class="dashboard-section">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>Pollution Hotspots in India</h3>
+                            <div class="map-container" id="indiaMap">
+                                <div class="map-marker high" style="top: 35%; left: 68%;" data-location="patna">
+                                    <span class="marker-label">Patna</span>
+                                </div>
+                                <div class="map-marker high" style="top: 55%; left: 72%;" data-location="kolkata">
+                                    <span class="marker-label">Kolkata</span>
+                                </div>
+                                <div class="map-marker medium" style="top: 40%; left: 62%;" data-location="lucknow">
+                                    <span class="marker-label">Lucknow</span>
+                                </div>
+                                <div class="map-marker low" style="top: 65%; left: 58%;" data-location="mumbai">
+                                    <span class="marker-label">Mumbai</span>
+                                </div>
+                                <div class="map-marker high" style="top: 38%; left: 55%;" data-location="jaipur">
+                                    <span class="marker-label">Jaipur</span>
+                                </div>
+                            </div>
+                            <div class="map-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color high"></div>
+                                    <span>High Risk</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color medium"></div>
+                                    <span>Medium Risk</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color low"></div>
+                                    <span>Safe</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trend Chart -->
+                <div class="dashboard-section">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>7-Day Trend Analysis</h3>
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Predictions -->
+                <div class="dashboard-section">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>AI Forecast - Next 7 Days</h3>
+                            <div class="predictions-list">
+                                <div class="prediction-item">
+                                    <span>Sept 12</span>
+                                    <span class="trend-arrow up">↗️ Increasing</span>
+                                    <span class="confidence">92% Confidence</span>
+                                </div>
+                                <div class="prediction-item">
+                                    <span>Sept 13</span>
+                                    <span class="trend-arrow stable">➡️ Stable</span>
+                                    <span class="confidence">88% Confidence</span>
+                                </div>
+                                <div class="prediction-item">
+                                    <span>Sept 14</span>
+                                    <span class="trend-arrow down">↘️ Decreasing</span>
+                                    <span class="confidence">85% Confidence</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Community Reporting Page -->
+    <div class="page" id="community">
+        <div class="container">
+            <div class="page-header">
+                <h1>Community Reporting</h1>
+                <p>Citizen-reported water quality issues</p>
+            </div>
+
+            <div class="community-grid">
+                <!-- Report Form -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Report New Issue</h3>
+                        <form class="report-form" id="reportForm">
+                            <div class="form-group">
+                                <label class="form-label">Location</label>
+                                <select class="form-control" id="locationSelect">
+                                    <option value="">Select State/District</option>
+                                    <option value="patna">Patna, Bihar</option>
+                                    <option value="kolkata">Kolkata, West Bengal</option>
+                                    <option value="lucknow">Lucknow, Uttar Pradesh</option>
+                                    <option value="mumbai">Mumbai, Maharashtra</option>
+                                    <option value="jaipur">Jaipur, Rajasthan</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Issue Type</label>
+                                <select class="form-control" id="issueType">
+                                    <option value="">Select Issue</option>
+                                    <option value="color">Water color changed</option>
+                                    <option value="taste">Strange metallic taste</option>
+                                    <option value="odor">Strong chemical odor</option>
+                                    <option value="foam">Foam formation</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" rows="3" placeholder="Please provide detailed description of the issue..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn--primary btn--full-width">Submit Report</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Leaderboard -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Top Reporters</h3>
+                        <div class="leaderboard">
+                            <div class="leaderboard-item">
+                                <div class="rank">1</div>
+                                <div class="user-info">
+                                    <div class="name">Ramesh Kumar</div>
+                                    <div class="location">Patna, Bihar</div>
+                                </div>
+                                <div class="points">45 Points</div>
+                            </div>
+                            <div class="leaderboard-item">
+                                <div class="rank">2</div>
+                                <div class="user-info">
+                                    <div class="name">Priya Singh</div>
+                                    <div class="location">Lucknow, UP</div>
+                                </div>
+                                <div class="points">38 Points</div>
+                            </div>
+                            <div class="leaderboard-item">
+                                <div class="rank">3</div>
+                                <div class="user-info">
+                                    <div class="name">Amit Gupta</div>
+                                    <div class="location">Jaipur, Rajasthan</div>
+                                </div>
+                                <div class="points">52 Points</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Reports -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Recent Reports</h3>
+                        <div class="reports-feed">
+                            <div class="report-item">
+                                <div class="report-header">
+                                    <strong>Ramesh Kumar</strong>
+                                    <span class="report-date">Sept 10</span>
+                                </div>
+                                <div class="report-content">Water color changed to brown</div>
+                                <div class="report-location">Patna, Bihar</div>
+                            </div>
+                            <div class="report-item">
+                                <div class="report-header">
+                                    <strong>Priya Singh</strong>
+                                    <span class="report-date">Sept 9</span>
+                                </div>
+                                <div class="report-content">Strange metallic taste</div>
+                                <div class="report-location">Lucknow, UP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WhatsApp Bot Simulator -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>WhatsApp Bot Simulator</h3>
+                        <div class="whatsapp-chat">
+                            <div class="chat-message bot">
+                                <div class="message-content">Hello! Welcome to HMPI Water Quality Bot. Would you like to check water quality status?</div>
+                            </div>
+                            <div class="chat-message user">
+                                <div class="message-content">Yes, please show Patna status</div>
+                            </div>
+                            <div class="chat-message bot">
+                                <div class="message-content">Patna currently has high arsenic levels (0.05 mg/L). Please be cautious and use filtered water. 🚨</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Government Dashboard Page -->
+    <div class="page" id="government">
+        <div class="container">
+            <div class="page-header">
+                <h1>Government Monitoring Dashboard</h1>
+                <p>Administrative control and analytics</p>
+            </div>
+
+            <!-- Government Metrics -->
+            <div class="gov-metrics-grid">
+                <div class="gov-metric-card">
+                    <h3>Villages Monitored</h3>
+                    <div class="metric-big-value">1,247</div>
+                </div>
+                <div class="gov-metric-card">
+                    <h3>Active Sensors</h3>
+                    <div class="metric-big-value">3,456</div>
+                </div>
+                <div class="gov-metric-card">
+                    <h3>Alerts Sent</h3>
+                    <div class="metric-big-value">89</div>
+                </div>
+                <div class="gov-metric-card">
+                    <h3>Lives Protected</h3>
+                    <div class="metric-big-value">45,000</div>
+                </div>
+            </div>
+
+            <div class="gov-dashboard-grid">
+                <!-- Cost Savings -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Cost Savings Calculator</h3>
+                        <div class="savings-display">
+                            <div class="savings-amount">₹50 Lakh</div>
+                            <div class="savings-period">Annual Savings</div>
+                            <div class="savings-details">
+                                <p>• Healthcare cost reduction: ₹30 Lakh</p>
+                                <p>• Traditional testing savings: ₹15 Lakh</p>
+                                <p>• Administrative cost reduction: ₹5 Lakh</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Policy Recommendations -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Policy Recommendations</h3>
+                        <div class="recommendations">
+                            <div class="recommendation-item">
+                                <span class="priority high">High Priority</span>
+                                <p>Immediate installation of filtration plants in Patna and Kolkata</p>
+                            </div>
+                            <div class="recommendation-item">
+                                <span class="priority medium">Medium Priority</span>
+                                <p>Increase industrial waste monitoring</p>
+                            </div>
+                            <div class="recommendation-item">
+                                <span class="priority low">Low Priority</span>
+                                <p>Expand awareness campaign programs</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SMS Alert System -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>SMS Alert System</h3>
+                        <div class="alert-controls">
+                            <select class="form-control mb-8">
+                                <option>All Districts</option>
+                                <option>Patna</option>
+                                <option>Kolkata</option>
+                                <option>Lucknow</option>
+                            </select>
+                            <textarea class="form-control mb-8" rows="3" placeholder="Type alert message...">HMPI Warning: Water pollution levels in your area are dangerous. Please use filtered water only.</textarea>
+                            <button class="btn btn--primary btn--full-width">Send SMS to 1,247 Villages</button>
+                        </div>
+                        <div class="alert-stats mt-8">
+                            <div class="stat-item">
+                                <span>SMS sent today:</span>
+                                <strong>156</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Delivery rate:</span>
+                                <strong>94.2%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Reports -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Export Reports</h3>
+                        <div class="export-options">
+                            <button class="btn btn--secondary mb-8 btn--full-width">Download Daily Report</button>
+                            <button class="btn btn--secondary mb-8 btn--full-width">Download Weekly Analysis</button>
+                            <button class="btn btn--secondary btn--full-width">Download Monthly Summary</button>
+                        </div>
+                        <div class="accuracy-display">
+                            <div class="accuracy-title">Prediction Accuracy</div>
+                            <div class="accuracy-value">92%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Predictions Page -->
+    <div class="page" id="predictions">
+        <div class="container">
+            <div class="page-header">
+                <h1>AI Prediction System</h1>
+                <p>Machine learning based risk analysis</p>
+            </div>
+
+            <div class="predictions-grid">
+                <!-- ML Model Visualization -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Model Performance</h3>
+                        <div class="chart-container" style="position: relative; height: 250px;">
+                            <canvas id="accuracyChart"></canvas>
+                        </div>
+                        <div class="model-stats">
+                            <div class="stat">
+                                <span>Accuracy:</span>
+                                <strong>92.4%</strong>
+                            </div>
+                            <div class="stat">
+                                <span>F1 Score:</span>
+                                <strong>0.91</strong>
+                            </div>
+                            <div class="stat">
+                                <span>AUC:</span>
+                                <strong>0.94</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Assessment Matrix -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Risk Assessment Matrix</h3>
+                        <div class="risk-matrix">
+                            <div class="risk-row">
+                                <div class="risk-cell high">High</div>
+                                <div class="risk-cell medium">Medium</div>
+                                <div class="risk-cell low">Low</div>
+                            </div>
+                            <div class="risk-row">
+                                <div class="risk-cell medium">Medium</div>
+                                <div class="risk-cell low">Low</div>
+                                <div class="risk-cell low">Low</div>
+                            </div>
+                            <div class="risk-row">
+                                <div class="risk-cell low">Low</div>
+                                <div class="risk-cell low">Low</div>
+                                <div class="risk-cell low">Low</div>
+                            </div>
+                        </div>
+                        <div class="risk-labels">
+                            <span>Probability</span>
+                            <span>Impact</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Early Warning System -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Early Warning System</h3>
+                        <div class="warning-timers">
+                            <div class="timer-item">
+                                <div class="timer-location">Patna</div>
+                                <div class="timer-countdown" id="patnaTimer">02:45:30</div>
+                                <div class="timer-label">Time to alert</div>
+                            </div>
+                            <div class="timer-item">
+                                <div class="timer-location">Kolkata</div>
+                                <div class="timer-countdown" id="kolkataTimer">01:23:15</div>
+                                <div class="timer-label">Time to alert</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anomaly Detection -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Anomaly Detection</h3>
+                        <div class="anomaly-alerts">
+                            <div class="anomaly-item active">
+                                <div class="anomaly-icon">🚨</div>
+                                <div class="anomaly-content">
+                                    <div class="anomaly-title">Unusual arsenic levels</div>
+                                    <div class="anomaly-location">Patna, Bihar</div>
+                                    <div class="anomaly-time">15 minutes ago</div>
+                                </div>
+                                <div class="anomaly-severity high">High</div>
+                            </div>
+                            <div class="anomaly-item">
+                                <div class="anomaly-icon">⚠️</div>
+                                <div class="anomaly-content">
+                                    <div class="anomaly-title">Lead increase</div>
+                                    <div class="anomaly-location">Kolkata, West Bengal</div>
+                                    <div class="anomaly-time">1 hour ago</div>
+                                </div>
+                                <div class="anomaly-severity medium">Medium</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction Timeline -->
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Prediction Timeline</h3>
+                        <div class="prediction-timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-date">Today</div>
+                                <div class="timeline-content">
+                                    <div class="prediction-status current">Current Status</div>
+                                    <div class="prediction-details">High risk at 5 locations</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">Tomorrow</div>
+                                <div class="timeline-content">
+                                    <div class="prediction-status warning">Warning</div>
+                                    <div class="prediction-details">Risk will increase at 2 new locations</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">3 Days</div>
+                                <div class="timeline-content">
+                                    <div class="prediction-status improvement">Improvement</div>
+                                    <div class="prediction-details">Monsoon will improve conditions</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message Modal -->
+    <div class="modal hidden" id="successModal">
+        <div class="modal-overlay" onclick="hideModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Report Successfully Submitted</h3>
+                <button class="modal-close" onclick="hideModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Thank you! Your report has been received. Our team will investigate it shortly.</p>
+                <p>You earned 5 points!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--primary" onclick="hideModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Detail Modal -->
+    <div class="modal hidden" id="locationModal">
+        <div class="modal-overlay" onclick="hideLocationModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="locationTitle">Location Details</h3>
+                <button class="modal-close" onclick="hideLocationModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="locationDetails">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" onclick="hideLocationModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
